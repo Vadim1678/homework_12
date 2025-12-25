@@ -26,24 +26,20 @@ class NewsFeed:
         )
 
         response = requests.get(url)
-        # if response.status_code != 300:
-        #     print(response.status_code)
-        #     raise ValueError("Response status code is not 200")
-
+        if response.status_code != 200:
+            raise RuntimeError('status not 200')
         content_dict = response.json()
-        if "articles" not in content_dict:
-            raise ValueError('Content dict doesnt have articles')
-        # print("a")
-        articles = content_dict["articles"]
+        if 'articles' not in content_dict:
+            raise ValueError('articles key does not exist')
 
+        articles = content_dict["articles"]
         email_body = ""
 
         if not articles:
             return f"На жаль, за темою {self.interests} свіжих новин за останню добу не знайдено."
 
-
         for article_dict in articles:
-            email_body = email_body + article_dict["title"] + "\n" + article_dict["url"] + "\n"*2
+            email_body += f"<a href=\"{article_dict['url']}\">{article_dict['title']}</a><br>"
 
         return email_body
 
